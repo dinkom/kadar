@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kadar</title>
+<meta name="theme-color" content="#f7f5f0">
+<meta name="description" content="Učitelj za Premiere Pro i Lightroom">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --bg:#f7f5f0; --card:#ffffff; --ink:#1d1b22; --muted:#6b6772; --line:#e6e2da;
+    --pr:#5b4fd6; --pr-soft:#ecebfd; --lr:#1f7fd1; --lr-soft:#e4f1fc;
+    --accent:var(--pr); --accent-soft:var(--pr-soft);
+    --ok:#1d8a5a; --err:#c0392b; --r:16px;
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  body.lr{ --accent:var(--lr); --accent-soft:var(--lr-soft); }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+  button{font:inherit;color:inherit;cursor:pointer}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .brand img{width:30px;height:30px;border-radius:8px}
+  .brand h1{font-size:20px;margin:0;letter-spacing:-.01em}
+  .brand small{color:var(--muted);font-size:13px;margin-left:auto}
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:#ece8e0;border-radius:12px;padding:4px;gap:4px}
+  .seg button{border:0;background:transparent;padding:8px;border-radius:9px;font-weight:600;color:var(--muted)}
+  .seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  main{flex:1;overflow-y:auto;padding:16px 16px calc(90px + var(--safe-b))}
+  .view{display:none}.view.on{display:block}
+  nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:6px 0 calc(6px + var(--safe-b));z-index:6;backdrop-filter:blur(8px)}
+  nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);padding:6px}
+  nav button svg{width:24px;height:24px}
+  nav button.on{color:var(--accent);font-weight:600}
+  /* Tutorijali */
+  .search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;margin-bottom:14px}
+  .progress{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+  .bar{height:6px;background:#ece8e0;border-radius:3px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+  .group{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 2px 8px;font-weight:600}
+  .tcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:10px}
+  .tcard .num{flex:0 0 34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:15px}
+  .tcard.done .num{background:#e3f4ec;color:var(--ok)}
+  .tcard b{display:block;font-size:16px}
+  .tcard span{display:block;color:var(--muted);font-size:14px;line-height:1.35}
+  .back{border:0;background:none;color:var(--accent);font-weight:600;padding:0;margin-bottom:12px}
+  .detail h2{margin:0 0 6px;font-size:22px;line-height:1.25}
+  .detail .lead{color:var(--muted);margin:0 0 16px}
+  .steps{list-style:none;padding:0;margin:0;counter-reset:s}
+  .steps li{counter-increment:s;position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 50px;margin-bottom:8px}
+  .steps li::before{content:counter(s);position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center}
+  .note{border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
+  .note.tip{background:#fff7e0;border:1px solid #f1e1ad}
+  .note.cloud{background:var(--lr-soft);border:1px solid #c7e1f6}
+  kbd,code{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f0ede6;border:1px solid #ddd8ce;border-bottom-width:2px;border-radius:6px;padding:1px 6px;white-space:nowrap}
+  .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:600;background:var(--accent);color:#fff}
+  .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .btn.done{background:#e3f4ec;color:var(--ok)}
+  /* Chat */
+  #chatView.on{display:flex;flex-direction:column;min-height:100%}
+  .msgs{flex:1}
+  .empty{text-align:center;color:var(--muted);padding:24px 8px}
+  .empty h3{color:var(--ink);margin:0 0 6px}
+  .sugg{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+  .sugg button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;text-align:left;font-size:15px}
+  .msg{max-width:92%;margin-bottom:12px;padding:10px 14px;border-radius:16px;overflow-wrap:anywhere}
+  .msg.user{margin-left:auto;background:var(--accent);color:#fff;border-bottom-right-radius:6px}
+  .msg.user .tag{display:inline-block;font-size:11px;opacity:.85;font-weight:600;margin-bottom:2px}
+  .msg.user img{max-width:100%;border-radius:10px;display:block;margin-bottom:6px}
+  .msg.bot{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+  .msg.bot p{margin:.3em 0}.msg.bot ol,.msg.bot ul{margin:.3em 0;padding-left:1.3em}
+  .msg.bot li{margin:.25em 0}.msg.bot h4{margin:.6em 0 .2em;font-size:16px}
+  .msg.err{background:#fdecea;border:1px solid #f5c6c0;color:var(--err)}
+  .typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  .composer{position:sticky;bottom:calc(70px + var(--safe-b));background:var(--bg);padding-top:8px}
+  .meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .meta button{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:0}
+  .box{display:flex;align-items:flex-end;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px}
+  .box textarea{flex:1;border:0;resize:none;font:inherit;padding:8px;max-height:140px;background:transparent;outline:none}
+  .icon{border:0;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:transparent;color:var(--muted)}
+  .icon.send{background:var(--accent);color:#fff}.icon:disabled{opacity:.4}
+  .icon svg{width:22px;height:22px}
+  .preview{display:none;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;color:var(--muted)}
+  .preview img{height:48px;border-radius:8px}
+  .preview button{border:0;background:none;color:var(--err);font-weight:600}
+  /* Postavke */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+  .panel h3{margin:0 0 10px;font-size:17px}
+  .panel label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+  .panel input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fdfcfa}
+  .opts{display:flex;gap:8px;flex-wrap:wrap}
+  .opts button{border:1px solid var(--line);background:#fdfcfa;border-radius:10px;padding:9px 12px;font-size:15px}
+  .opts button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .small{font-size:13px;color:var(--muted)}
+  .status{font-size:14px;margin-top:8px}
+  .status.ok{color:var(--ok)}.status.bad{color:var(--err)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icons/icon.svg" alt=""><h1>Kadar</h1><small id="ver"></small></div>
+  <div class="seg" id="appSeg">
+    <button data-app="pr" class="on">Premiere Pro</button>
+    <button data-app="lr">Lightroom</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="view on" id="learnView"></section>
+
+  <section class="view" id="chatView">
+    <div class="msgs" id="msgs"></div>
+    <div class="composer">
+      <div class="meta"><span id="remain"></span><button id="newChat">Novi razgovor</button></div>
+      <div class="preview" id="preview"><img id="prevImg" alt=""><span>Snimka zaslona priložena</span><button id="rmImg">Makni</button></div>
+      <div class="box">
+        <button class="icon" id="attach" title="Priloži snimku zaslona" aria-label="Priloži sliku">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="m21 16-5-5-8 8"/></svg>
+        </button>
+        <input type="file" id="file" accept="image/*" hidden>
+        <textarea id="q" rows="1" placeholder="Kako da…?"></textarea>
+        <button class="icon send" id="send" aria-label="Pošalji">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="setView">
+    <div class="panel">
+      <h3>Pristup pomoćniku</h3>
+      <label for="code">Pristupni kod</label>
+      <input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="npr. ime-1234">
+      <div class="actions"><button class="btn" id="checkCode">Spremi i provjeri</button></div>
+      <div class="status" id="codeStatus"></div>
+    </div>
+    <div class="panel">
+      <h3>Računalo</h3>
+      <p class="small" style="margin:0 0 8px">Za ispravne prečice s tipkovnice.</p>
+      <div class="opts" id="osOpts"><button data-v="mac">Mac</button><button data-v="win">Windows</button></div>
+    </div>
+    <div class="panel">
+      <h3>Koji Lightroom?</h3>
+      <div class="opts" id="lrOpts"><button data-v="classic">Lightroom Classic</button><button data-v="cloud">Lightroom (cloud / mobitel)</button></div>
+    </div>
+    <div class="panel">
+      <h3>O aplikaciji</h3>
+      <p class="small" style="margin:0">Tutorijali rade i bez interneta. Pomoćnik odgovara samo na pitanja o Premiereu i Lightroomu, a broj pitanja po danu je ograničen.</p>
+      <div class="actions"><button class="btn ghost" id="resetProgress">Poništi napredak tutorijala</button></div>
+    </div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-view="learnView" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></svg>Učenje</button>
+  <button data-view="chatView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 16.5h.01"/></svg>Pitaj</button>
+  <button data-view="setView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Postavke</button>
+</nav>
+
+<script src="tutorials.js"></script>
+<script>
+// ── KONFIGURACIJA ── upiši URL svog Cloudflare Workera:
+const API_URL = "https://kadar-api.TVOJ-SUBDOMAIN.workers.dev";
+const APP_VERSION = "1.0.0";
+
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("kadar."+k); return v===null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem("kadar."+k, JSON.stringify(v)); }catch{} }
+};
+const S = {
+  app: store.get("app","pr"),
+  os: store.get("os", /Win/i.test(navigator.userAgent) ? "win" : "mac"),
+  lr: store.get("lr","classic"),
+  code: store.get("code",""),
+  done: store.get("done",{}),
+  chat: store.get("chat",[]),
+  remaining: store.get("remaining", null),
+  openTut: null, query: "", image: null, busy: false
+};
+const APP_NAME = { pr: "Premiere Pro", lr: "Lightroom" };
+$("#ver").textContent = "v" + APP_VERSION;
+
+// ── Pomoćne ──
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function inline(s){
+  // s je već escapan
+  return s
+    .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, (_, m, w) => `<kbd>${S.os==="win" ? w : m}</kbd>`)
+    .replace(/`([^`]+)`/g, "<kbd>$1</kbd>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
+}
+function md(text){
+  const lines = esc(text).split(/\r?\n/);
+  let html = "", list = null;
+  const close = () => { if(list){ html += `</${list}>`; list = null; } };
+  for(const raw of lines){
+    const l = raw.trim();
+    let m;
+    if(!l){ close(); continue; }
+    if((m = l.match(/^#{1,4}\s+(.*)/))){ close(); html += `<h4>${inline(m[1])}</h4>`; continue; }
+    if((m = l.match(/^\d+[.)]\s+(.*)/))){ if(list!=="ol"){ close(); html += "<ol>"; list="ol"; } html += `<li>${inline(m[1])}</li>`; continue; }
+    if((m = l.match(/^[-•*]\s+(.*)/))){ if(list!=="ul"){ close(); html += "<ul>"; list="ul"; } html += `<li>${inline(m[1])}</li>`; continue; }
+    close(); html += `<p>${inline(l)}</p>`;
+  }
+  close();
+  return html;
+}
+
+// ── Odabir programa ──
+function setApp(a){
+  S.app = a; store.set("app", a);
+  document.body.classList.toggle("lr", a === "lr");
+  document.querySelectorAll("#appSeg button").forEach(b => b.classList.toggle("on", b.dataset.app === a));
+  S.openTut = null;
+  renderLearn(); renderChat();
+}
+$("#appSeg").addEventListener("click", e => { const b = e.target.closest("button"); if(b) setApp(b.dataset.app); });
+
+// ── Navigacija ──
+function show(view){
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === view));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+  $("#main").scrollTop = view === "chatView" ? $("#main").scrollHeight : 0;
+}
+$("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if(b) show(b.dataset.view); });
+
+// ── Tutorijali ──
+function renderLearn(){
+  const el = $("#learnView");
+  const all = TUTORIALS.filter(t => t.app === S.app);
+  if(S.openTut){
+    const t = TUTORIALS.find(x => x.id === S.openTut);
+    const done = !!S.done[t.id];
+    el.innerHTML = `
+      <div class="detail">
+        <button class="back" id="back">‹ Svi tutorijali</button>
+        <h2>${esc(t.title)}</h2>
+        <p class="lead">${inline(esc(t.intro))}</p>
+        <ol class="steps">${t.steps.map(s => `<li>${inline(esc(s))}</li>`).join("")}</ol>
+        ${t.tip ? `<div class="note tip"><b>Savjet:</b> ${inline(esc(t.tip))}</div>` : ""}
+        ${t.cloud && S.lr === "cloud" ? `<div class="note cloud"><b>U Lightroomu (cloud):</b> ${inline(esc(t.cloud.replace(/^U Lightroomu \(cloud\)\s*/,"")))}</div>` : ""}
+        ${t.cloud && S.lr === "classic" ? `<p class="small" style="margin-top:12px">Upute su za Lightroom Classic. Koristiš Lightroom (cloud)? Promijeni u Postavkama.</p>` : ""}
+        <div class="actions">
+          <button class="btn ${done ? "done" : ""}" id="markDone">${done ? "✓ Savladano" : "Označi kao savladano"}</button>
+          <button class="btn ghost" id="askAbout">Pitaj o ovome</button>
+        </div>
+      </div>`;
+    $("#back").onclick = () => { S.openTut = null; renderLearn(); };
+    $("#markDone").onclick = () => { S.done[t.id] = !done; store.set("done", S.done); renderLearn(); };
+    $("#askAbout").onclick = () => {
+      show("chatView");
+      $("#q").value = `Vezano uz „${t.title}“: `;
+      $("#q").focus(); autosize();
+    };
+    return;
+  }
+  const q = S.query.trim().toLowerCase();
+  const list = q ? all.filter(t => (t.title + " " + t.intro + " " + t.steps.join(" ")).toLowerCase().includes(q)) : all;
+  const doneN = all.filter(t => S.done[t.id]).length;
+  const card = (t, i) => `
+    <button class="tcard ${S.done[t.id] ? "done" : ""}" data-id="${t.id}">
+      <div class="num">${S.done[t.id] ? "✓" : i + 1}</div>
+      <div><b>${esc(t.title)}</b><span>${esc(t.intro)}</span></div>
+    </button>`;
+  const basics = list.filter(t => t.level === 1), more = list.filter(t => t.level === 2);
+  el.innerHTML = `
+    <input class="search" id="search" type="search" placeholder="Pretraži tutorijale…" value="${esc(S.query)}">
+    <div class="progress">Savladano ${doneN} od ${all.length}<div class="bar"><i style="width:${all.length ? doneN/all.length*100 : 0}%"></i></div></div>
+    ${basics.length ? `<div class="group">Osnove</div>${basics.map((t) => card(t, all.indexOf(t))).join("")}` : ""}
+    ${more.length ? `<div class="group">Sljedeći korak</div>${more.map((t) => card(t, all.indexOf(t))).join("")}` : ""}
+    ${!list.length ? `<div class="empty"><p>Nema tutorijala za „${esc(S.query)}“.</p><button class="btn" id="askSearch">Pitaj pomoćnika</button></div>` : ""}`;
+  const s = $("#search");
+  s.oninput = () => { S.query = s.value; const pos = s.selectionStart; renderLearn(); const n = $("#search"); n.focus(); n.setSelectionRange(pos,pos); };
+  el.querySelectorAll(".tcard").forEach(b => b.onclick = () => { S.openTut = b.dataset.id; renderLearn(); $("#main").scrollTop = 0; });
+  const ask = $("#askSearch");
+  if(ask) ask.onclick = () => { show("chatView"); $("#q").value = `Kako da ${S.query}?`; autosize(); $("#q").focus(); };
+}
+
+// ── Chat ──
+const SUGG = {
+  pr: ["Kako da izrežem tišinu iz intervjua?", "Kako napraviti video za Reels iz horizontalne snimke?", "Zašto mi se video trza pri reprodukciji?"],
+  lr: ["Kako da nebo bude plavlje, a ostatak ostane isti?", "Kako obraditi 200 fotografija sa svadbe odjednom?", "Kako izvesti fotografije za ispis 30 × 40 cm?"]
+};
+function renderChat(){
+  const box = $("#msgs");
+  if(!S.chat.length){
+    box.innerHTML = `<div class="empty"><h3>Pitaj bilo što o programu ${APP_NAME[S.app]}</h3>
+      <p>Opiši što želiš napraviti. Možeš priložiti i snimku zaslona.</p>
+      <div class="sugg">${SUGG[S.app].map(s => `<button>${esc(s)}</button>`).join("")}</div></div>`;
+    box.querySelectorAll(".sugg button").forEach(b => b.onclick = () => { $("#q").value = b.textContent; send(); });
+  } else {
+    box.innerHTML = S.chat.map(m => {
+      if(m.role === "user") return `<div class="msg user"><span class="tag">${APP_NAME[m.app] || ""}</span>${m.img ? `<img src="${m.img}" alt="">` : ""}<div>${esc(m.text).replace(/\n/g,"<br>")}</div></div>`;
+      if(m.role === "error") return `<div class="msg err">${esc(m.text)}</div>`;
+      return `<div class="msg bot">${md(m.text)}</div>`;
+    }).join("") + (S.busy ? `<div class="msg bot"><span class="typing"><i></i><i></i><i></i></span></div>` : "");
+  }
+  $("#remain").textContent = S.remaining === null ? "" : `Preostalo danas: ${S.remaining}`;
+  $("#send").disabled = S.busy;
+  if($("#chatView").classList.contains("on")) requestAnimationFrame(() => $("#main").scrollTop = $("#main").scrollHeight);
+}
+function saveChat(){
+  // slike ne spremamo trajno (zauzimaju mjesto), samo tekst
+  store.set("chat", S.chat.slice(-30).map(m => ({ role: m.role, text: m.text, app: m.app })));
+}
+async function send(){
+  const text = $("#q").value.trim();
+  if((!text && !S.image) || S.busy) return;
+  if(!S.code){ show("setView"); setStatus("Upiši pristupni kod da možeš postavljati pitanja.", false); $("#code").focus(); return; }
+  const image = S.image;
+  S.chat.push({ role: "user", text: text || "Što je ovo i kako to riješiti?", app: S.app, img: image ? image.url : null });
+  $("#q").value = ""; autosize(); clearImage();
+  S.busy = true; renderChat();
+
+  const history = S.chat.filter(m => m.role === "user" || m.role === "assistant").slice(-8)
+    .map(m => ({ role: m.role, text: m.role === "user" ? `[${APP_NAME[m.app] || APP_NAME[S.app]}] ${m.text}` : m.text }));
+  try{
+    const r = await fetch(API_URL + "/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: S.code, os: S.os, lr: S.lr, messages: history, image: image ? { type: image.type, data: image.data } : null })
+    });
+    const d = await r.json().catch(() => ({}));
+    if(typeof d.remaining === "number"){ S.remaining = d.remaining; store.set("remaining", d.remaining); }
+    if(!r.ok) throw new Error(d.error || "Greška pri spajanju.");
+    S.chat.push({ role: "assistant", text: d.text || "(prazan odgovor)" });
+  }catch(err){
+    const msg = navigator.onLine ? err.message : "Nema interneta. Tutorijali rade i offline.";
+    S.chat.push({ role: "error", text: msg === "Failed to fetch" ? "Pomoćnik nije dostupan. Provjeri internet i pokušaj ponovno." : msg });
+  }
+  S.busy = false; saveChat(); renderChat();
+}
+$("#send").onclick = send;
+$("#q").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches){ e.preventDefault(); send(); } });
+function autosize(){ const t = $("#q"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; }
+$("#q").addEventListener("input", autosize);
+$("#newChat").onclick = () => { S.chat = []; saveChat(); renderChat(); };
+
+// Slika: smanji na najviše 1280 px i pretvori u JPEG
+$("#attach").onclick = () => $("#file").click();
+$("#file").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if(!f) return;
+  try{
+    const bmp = await createImageBitmap(f);
+    const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const url = c.toDataURL("image/jpeg", 0.82);
+    S.image = { url, type: "image/jpeg", data: url.split(",")[1] };
+    $("#prevImg").src = url; $("#preview").style.display = "flex";
+  }catch{ alertInline("Sliku nije moguće učitati."); }
+};
+function clearImage(){ S.image = null; $("#preview").style.display = "none"; }
+$("#rmImg").onclick = clearImage;
+function alertInline(t){ S.chat.push({ role: "error", text: t }); renderChat(); }
+
+// ── Postavke ──
+function opts(sel, key){
+  const el = $(sel);
+  const paint = () => el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === S[key]));
+  el.onclick = e => { const b = e.target.closest("button"); if(!b) return; S[key] = b.dataset.v; store.set(key, S[key]); paint(); renderLearn(); };
+  paint();
+}
+opts("#osOpts", "os"); opts("#lrOpts", "lr");
+$("#code").value = S.code;
+function setStatus(t, ok){ const s = $("#codeStatus"); s.textContent = t; s.className = "status " + (ok ? "ok" : "bad"); }
+$("#checkCode").onclick = async () => {
+  const code = $("#code").value.trim().toLowerCase();
+  if(!code){ setStatus("Upiši kod.", false); return; }
+  setStatus("Provjeravam…", true);
+  try{
+    const r = await fetch(API_URL + "/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(d.error || "Kod nije prihvaćen.");
+    S.code = code; store.set("code", code);
+    S.remaining = d.remaining; store.set("remaining", d.remaining);
+    setStatus(`Kod je ispravan. Danas možeš postaviti još ${d.remaining} pitanja.`, true);
+    renderChat();
+  }catch(err){ setStatus(err.message === "Failed to fetch" ? "Nije moguće spojiti se na pomoćnika." : err.message, false); }
+};
+$("#resetProgress").onclick = () => { S.done = {}; store.set("done", {}); renderLearn(); };
+
+setApp(S.app);
+
+// ── Service worker: automatsko ažuriranje ──
+if("serviceWorker" in navigator){
+  let reloaded = false;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if(hadController && !reloaded){ reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+    const check = () => reg.update().catch(() => {});
+    document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") check(); });
+    setInterval(check, 30 * 60 * 1000);
+  });
+}
+</script>
+</body>
+</html>

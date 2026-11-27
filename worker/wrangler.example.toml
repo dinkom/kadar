@@ -1,0 +1,14 @@
+# Preimenuj u wrangler.toml i upiši id KV namespacea.
+name = "kadar-api"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://dinkom.github.io"
+MODEL = "claude-haiku-5-5"
+DAILY_LIMIT = "25"
+MONTHLY_LIMIT = "600"
+
+[[kv_namespaces]]
+binding = "USAGE"
+id = "UPISI_KV_ID"
