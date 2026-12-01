@@ -48,9 +48,10 @@ window.TUTORIALS = [
     steps: [
       "Glasnoća klipa: označi klip i otvori **Effect Controls** > **Volume > Level**, ili desni klik > **Audio Gain** za cijeli klip.",
       "Govor bi u prosjeku trebao biti oko −12 do −6 dB na mjeraču (**Audio Meters** desno od timelinea), nikad ne smije dirati 0 (crveno).",
-      "Otvori **Window > Essential Sound**. Označi govor i odaberi **Dialogue**, glazbu **Music**.",
-      "Za govor u kategoriji **Dialogue** probaj **Enhance Speech** (čisti šum i jeku) — klikni Enhance, pričekaj obradu i po potrebi smanji klizač Mix Amount.",
-      "Za glazbu u kategoriji **Music** uključi **Ducking** — glazba se automatski utiša kad netko govori. Klikni **Generate Keyframes**.",
+      "Čišćenje govora (Premiere 27): označi klip na timelineu, otvori panel **Properties** i pod **Audio** odaberi **Enhance Audio**. Možeš i desnim klikom na klip ili iz izbornika **Clip**.",
+      "Kad Premiere analizira klip, podesi kontrole za govor: **Volume** (glasnoća samog govora) i **Enhancement** (koliko se govor čisti; 0 % = izvorni zvuk). Enhance Audio razdvaja govor, glazbu, ambijent i efekte na zasebne tragove.",
+      "Model **Enhance Speech V1** radi lokalno i ne troši generativne kredite; V2 je napredniji, ali troši kredite. Model biraš u **Preferences** ili za pojedini klip u **Properties**.",
+      "Da se glazba sama utiša dok netko govori: u **Window > Essential Sound** označi glazbu kao **Music** i uključi **Ducking**, zatim klikni **Generate Keyframes**.",
       "Za blagi ulaz/izlaz glazbe: desni klik na početak/kraj audio klipa > **Apply Default Transitions** (Constant Power)."
     ],
     tip: "Glazbu za objave na društvenim mrežama uzimaj iz izvora s licencom, inače Instagram ili YouTube mogu utišati video."
@@ -61,10 +62,10 @@ window.TUTORIALS = [
     intro: "Naslov na videu i titlovi iz govora.",
     steps: [
       "Naslov: alat **Type** (`T`), klikni na sliku u **Program Monitoru** i piši. Na timelineu se pojavi grafički klip.",
-      "Izgled teksta mijenjaš u panelu **Properties** ili **Essential Graphics** (font, veličina, boja, sjena, obrub).",
+      "Izgled teksta (font, veličina, boja, sjena, obrub) mijenjaš u panelu **Properties** — klikni tekst na timelineu i kontrole se pojave. Panel Essential Graphics više ne postoji; gotovi predlošci su u panelu **Graphics Templates**.",
       "Automatski titlovi: **Window > Text**, kartica **Transcript**, klikni **Transcribe**, odaberi jezik i pokreni. Napomena: hrvatski zasad nije na popisu jezika — za engleski i druge podržane jezike radi odlično, a za hrvatske titlove ih treba ručno upisati ili uvesti gotovu .srt datoteku (**File > Import**).",
       "Kad je transkript gotov, klikni **Create Captions**. Titlovi se pojave na zasebnom tragu iznad videa.",
-      "Ispravi greške u panelu **Text** ili dvoklikom na titl. Stil svih titlova mijenjaš odjednom kad označiš jedan i u Properties napraviš **Track Style**."
+      "Ispravi greške u panelu **Text** ili dvoklikom na titl. Stil svih titlova odjednom: označi jedan titl i u **Properties** spremi stil kao **Track Style** — primijenit će se na cijeli trag titlova."
     ],
     tip: "Za Reels titlove drži u srednjoj trećini ekrana — dno i desnu stranu prekriva sučelje aplikacije."
   },
@@ -83,17 +84,20 @@ window.TUTORIALS = [
   },
   {
     id: "pr-boja", app: "pr", level: 2,
-    title: "Boja: Lumetri, LOG snimke i LUT-ovi",
-    intro: "Korekcija boje i rad sa snimkama koje izgledaju 'isprano' (LOG).",
+    title: "Boja: Color Mode (Premiere 27)",
+    intro: "Od verzije 27.0 boja se radi u novom Color Modeu. Stari Lumetri Color panel više ne postoji.",
     steps: [
-      "Prebaci se u radni prostor **Color** (**Window > Workspaces > Color**). Desno je panel **Lumetri Color**.",
-      "Ako je snimka u LOG profilu (siva i isprana), prvo je pretvori u normalne boje: u Lumetriju **Basic Correction > Input LUT** odaberi LUT proizvođača kamere za taj profil, ili koristi **Color Management** u **Effect Controls** da Premiere sam prepozna profil.",
-      "U **Basic Correction** prvo **White Balance** (pipeta na nešto što bi trebalo biti bijelo/sivo), zatim **Exposure**, **Contrast**, **Highlights**, **Shadows**.",
-      "**Creative** odjeljak služi za 'look' (stil), a **Curves** i **Color Wheels** za finije podešavanje.",
-      "Istu korekciju na više klipova: napravi **Adjustment Layer** (**File > New > Adjustment Layer**), stavi ga iznad klipova i radi Lumetri na njemu.",
-      "Za kontrolu uključi **Lumetri Scopes** — Waveform pokazuje je li slika preeksponirana (vrh iznad 100) ili premračna."
+      "Gore lijevo, pored **Edit**, klikni karticu **Color**. Otvara se Color Mode: **Clip Grid** (svi klipovi sekvence), **Color Controls** (kontrole), **Color Monitor** (slika) i **Color Management**.",
+      "Prije bilo kakve korekcije provjeri postavke boja sekvence u **Color Management**. Ako ih promijeniš kasnije, klipovi mogu promijeniti izgled. LOG snimke (sive i isprane) pretvara u normalne boje upravo Color Management.",
+      "U **Clip Grid** klikni klip i odaberi operaciju **Adjust 1**.",
+      "Za brz početak klikni **Auto Color** dolje lijevo u kontrolama — postavi ekspoziciju i balans bijele. Desni klik na njega nudi samo **Auto Exposure** ili **Auto White Balance**.",
+      "Ručno, ovim redom: **Contrast** (vuci gore/dolje; lijevo/desno pomiče pivot) → **Exposure** (gore/dolje svjetlina; lijevo/desno **Black**, dubina sjena) → **Temperature** (gore/dolje toplije/hladnije; lijevo/desno Tint) → **Saturation**.",
+      "Samo svijetli ili samo tamni dijelovi: gumbi zona (**Highlights**, **Shadows**). Gumb **Global** vraća na cijelu sliku.",
+      "Pojedina boja (npr. plavlje nebo): odaberi **color swatch** te boje ili je uzmi pipetom, pa pomakni **Saturation**, **Hue** ili **Lum Shift**.",
+      "Isti izgled na više klipova: u **Clip Grid** označi klipove i kopiraj/zalijepi operacije boje, ili klipove stavi u grupu.",
+      "Stilski 'look' dodaješ operacijom **Style** (Film Color, Vignette…), a LUT operacijom **LUT**. Natrag na montažu: kartica **Edit**."
     ],
-    tip: "Redoslijed je važan: najprije pretvorba iz LOG-a, onda ispravna ekspozicija i balans bijele, tek onda kreativni look."
+    tip: "Dok vučeš kontrolu pojavi se HUD s pomoćnim prikazom — drži `H` da ga privremeno sakriješ. Stari projekti s Lumetrijem i dalje rade (Lumetri efekt je u Effect Controls), ali za nove projekte koristi samo Color Mode."
   },
   {
     id: "pr-brzina", app: "pr", level: 2,
