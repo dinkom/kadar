@@ -1,5 +1,5 @@
 // Povećaj VERSION pri svakom deployu (i APP_VERSION u index.html) — app se sam ažurira.
-const VERSION = "kadar-v1.0.3";
+const VERSION = "kadar-v1.0.4";
 const ASSETS = ["./", "index.html", "tutorials.js", "manifest.webmanifest",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 

@@ -2,7 +2,7 @@
 <html lang="hr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Kadar</title>
 <meta name="theme-color" content="#f7f5f0">
 <meta name="description" content="Učitelj za Premiere Pro i Lightroom">
@@ -19,10 +19,10 @@
   }
   body.lr{ --accent:var(--lr); --accent-soft:var(--lr-soft); }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%}
-  body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;position:fixed;top:0;left:0;right:0;height:var(--app-h,100dvh);-webkit-text-size-adjust:100%}
   button{font:inherit;color:inherit;cursor:pointer}
-  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+  header{flex:0 0 auto;background:var(--bg);padding:calc(14px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid var(--line)}
   .brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
   .brand img{width:30px;height:30px;border-radius:8px}
   .brand h1{font-size:20px;margin:0;letter-spacing:-.01em}
@@ -30,14 +30,15 @@
   .seg{display:grid;grid-template-columns:1fr 1fr;background:#ece8e0;border-radius:12px;padding:4px;gap:4px}
   .seg button{border:0;background:transparent;padding:8px;border-radius:9px;font-weight:600;color:var(--muted)}
   .seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  main{flex:1;overflow-y:auto;padding:16px 16px calc(90px + var(--safe-b))}
+  main{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 16px 24px}
   .view{display:none}.view.on{display:block}
-  nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:6px 0 calc(6px + var(--safe-b));z-index:6;backdrop-filter:blur(8px)}
+  nav{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 0 calc(6px + var(--safe-b))}
+  body.kb nav{display:none}
   nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);padding:6px}
   nav button svg{width:24px;height:24px}
   nav button.on{color:var(--accent);font-weight:600}
   /* Tutorijali */
-  .search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;margin-bottom:14px}
+  .search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:16px;margin-bottom:14px}
   .progress{font-size:14px;color:var(--muted);margin:-4px 0 12px}
   .bar{height:6px;background:#ece8e0;border-radius:3px;overflow:hidden;margin-top:6px}
   .bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
@@ -62,8 +63,6 @@
   .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
   .btn.done{background:#e3f4ec;color:var(--ok)}
   /* Chat */
-  #chatView.on{display:flex;flex-direction:column;min-height:100%}
-  .msgs{flex:1}
   .empty{text-align:center;color:var(--muted);padding:24px 8px}
   .empty h3{color:var(--ink);margin:0 0 6px}
   .sugg{display:flex;flex-direction:column;gap:8px;margin-top:16px}
@@ -79,11 +78,12 @@
   .typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
   .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
   @keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
-  .composer{position:sticky;bottom:calc(70px + var(--safe-b));background:var(--bg);padding-top:8px}
+  .composer{display:none;flex:0 0 auto;background:var(--bg);padding:8px 12px 10px;border-top:1px solid var(--line)}
+  body.chat .composer{display:block}
   .meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:6px}
   .meta button{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:0}
   .box{display:flex;align-items:flex-end;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px}
-  .box textarea{flex:1;border:0;resize:none;font:inherit;padding:8px;max-height:140px;background:transparent;outline:none}
+  .box textarea{flex:1;border:0;resize:none;font:inherit;font-size:16px;padding:8px;max-height:120px;background:transparent;outline:none}
   .icon{border:0;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:transparent;color:var(--muted)}
   .icon.send{background:var(--accent);color:#fff}.icon:disabled{opacity:.4}
   .icon svg{width:22px;height:22px}
@@ -94,7 +94,7 @@
   .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
   .panel h3{margin:0 0 10px;font-size:17px}
   .panel label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
-  .panel input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fdfcfa}
+  .panel input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fdfcfa}
   .opts{display:flex;gap:8px;flex-wrap:wrap}
   .opts button{border:1px solid var(--line);background:#fdfcfa;border-radius:10px;padding:9px 12px;font-size:15px}
   .opts button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
@@ -117,20 +117,6 @@
 
   <section class="view" id="chatView">
     <div class="msgs" id="msgs"></div>
-    <div class="composer">
-      <div class="meta"><span id="remain"></span><button id="newChat">Novi razgovor</button></div>
-      <div class="preview" id="preview"><img id="prevImg" alt=""><span>Snimka zaslona priložena</span><button id="rmImg">Makni</button></div>
-      <div class="box">
-        <button class="icon" id="attach" title="Priloži snimku zaslona" aria-label="Priloži sliku">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="m21 16-5-5-8 8"/></svg>
-        </button>
-        <input type="file" id="file" accept="image/*" hidden>
-        <textarea id="q" rows="1" placeholder="Kako da…?"></textarea>
-        <button class="icon send" id="send" aria-label="Pošalji">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </button>
-      </div>
-    </div>
   </section>
 
   <section class="view" id="setView">
@@ -158,6 +144,21 @@
   </section>
 </main>
 
+  <div class="composer">
+    <div class="meta"><span id="remain"></span><button id="newChat">Novi razgovor</button></div>
+    <div class="preview" id="preview"><img id="prevImg" alt=""><span>Snimka zaslona priložena</span><button id="rmImg">Makni</button></div>
+    <div class="box">
+      <button class="icon" id="attach" title="Priloži snimku zaslona" aria-label="Priloži sliku">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="m21 16-5-5-8 8"/></svg>
+      </button>
+      <input type="file" id="file" accept="image/*" hidden>
+      <textarea id="q" rows="1" placeholder="Kako da…?"></textarea>
+      <button class="icon send" id="send" aria-label="Pošalji">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+
 <nav id="nav">
   <button data-view="learnView" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></svg>Učenje</button>
   <button data-view="chatView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A3.5 3.5 0 0 1 7.5 3h9A3.5 3.5 0 0 1 20 6.5v7a3.5 3.5 0 0 1-3.5 3.5H12l-4.5 4v-4A3.5 3.5 0 0 1 4 13.5z"/><path d="M9.8 8.2a2.3 2.3 0 1 1 3.2 2.1c-.6.3-1 .8-1 1.4v.3"/><path d="M12 14.6h.01"/></svg>Pitaj</button>
@@ -168,7 +169,7 @@
 <script>
 // ── KONFIGURACIJA ── upiši URL svog Cloudflare Workera:
 const API_URL = "https://kadar-api.sdggym.workers.dev";
-const APP_VERSION = "1.0.3";
+const APP_VERSION = "1.0.4";
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -229,8 +230,30 @@ $("#appSeg").addEventListener("click", e => { const b = e.target.closest("button
 function show(view){
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === view));
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
-  $("#main").scrollTop = view === "chatView" ? $("#main").scrollHeight : 0;
+  document.body.classList.toggle("chat", view === "chatView");
+  if(view === "chatView") scrollBottom(); else $("#main").scrollTop = 0;
 }
+function scrollBottom(){ requestAnimationFrame(() => { const m = $("#main"); m.scrollTop = m.scrollHeight; }); }
+
+// Visina appa = vidljivi dio ekrana (iOS: tipkovnica i alatne trake Safarija)
+function fitViewport(){
+  const vv = window.visualViewport;
+  const h = vv ? vv.height : window.innerHeight;
+  document.documentElement.style.setProperty("--app-h", h + "px");
+  document.body.style.top = (vv ? vv.offsetTop : 0) + "px";
+  const typing = document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName);
+  const kb = !!typing && (h < screen.height * 0.75 || (vv && window.innerHeight - vv.height > 150));
+  document.body.classList.toggle("kb", kb);
+  if(typing && document.body.classList.contains("chat")) scrollBottom();
+}
+if(window.visualViewport){
+  visualViewport.addEventListener("resize", fitViewport);
+  visualViewport.addEventListener("scroll", fitViewport);
+}
+window.addEventListener("resize", fitViewport);
+document.addEventListener("focusin", () => setTimeout(fitViewport, 50));
+document.addEventListener("focusout", () => setTimeout(fitViewport, 50));
+fitViewport();
 $("#nav").addEventListener("click", e => { const b = e.target.closest("button"); if(b) show(b.dataset.view); });
 
 // ── Tutorijali ──
@@ -306,7 +329,7 @@ function renderChat(){
   }
   $("#remain").textContent = S.remaining === null ? "" : `Preostalo ${S.period === "day" ? "danas" : "ovaj mjesec"}: ${S.remaining}`;
   $("#send").disabled = S.busy;
-  if($("#chatView").classList.contains("on")) requestAnimationFrame(() => $("#main").scrollTop = $("#main").scrollHeight);
+  if($("#chatView").classList.contains("on")) scrollBottom();
 }
 function saveChat(){
   // slike ne spremamo trajno (zauzimaju mjesto), samo tekst
@@ -341,7 +364,7 @@ async function send(){
 }
 $("#send").onclick = send;
 $("#q").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey && window.matchMedia("(pointer:fine)").matches){ e.preventDefault(); send(); } });
-function autosize(){ const t = $("#q"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; }
+function autosize(){ const t = $("#q"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 120) + "px"; }
 $("#q").addEventListener("input", autosize);
 $("#newChat").onclick = () => { S.chat = []; saveChat(); renderChat(); };
 
